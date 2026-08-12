@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PromptInput } from './PromptInput';
+import { MAX_PROMPT_LENGTH } from '../utils/promptLimit';
 
 describe('PromptInput', () => {
   it('프롬프트가 비어 있으면 생성 버튼이 비활성이다', () => {
@@ -25,5 +26,25 @@ describe('PromptInput', () => {
   it('로딩 중에는 생성 버튼이 비활성이고 "생성 중..." 을 보여준다', () => {
     render(<PromptInput onGenerate={vi.fn()} isLoading={true} />);
     expect(screen.getByRole('button', { name: '생성 중...' })).toBeDisabled();
+  });
+
+  it('글자수 카운터가 현재 길이와 최대 길이를 보여준다', async () => {
+    const user = userEvent.setup();
+    render(<PromptInput onGenerate={vi.fn()} isLoading={false} />);
+
+    expect(screen.getByText(`0 / ${MAX_PROMPT_LENGTH}`)).toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox'), '프로필 카드');
+    expect(screen.getByText(`6 / ${MAX_PROMPT_LENGTH}`)).toBeInTheDocument();
+  });
+
+  it('500자를 초과하는 입력은 반영되지 않는다', () => {
+    render(<PromptInput onGenerate={vi.fn()} isLoading={false} />);
+    const textarea = screen.getByRole('textbox');
+
+    fireEvent.change(textarea, { target: { value: 'a'.repeat(MAX_PROMPT_LENGTH + 1) } });
+
+    expect(textarea).toHaveValue('');
+    expect(screen.getByText(`0 / ${MAX_PROMPT_LENGTH}`)).toBeInTheDocument();
   });
 });
