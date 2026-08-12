@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { MAX_PROMPT_LENGTH, isPromptWithinLimit } from '../utils/promptLimit';
+import {
+  MAX_PROMPT_LENGTH,
+  isPromptWithinLimit,
+  calculateCharCount,
+  getCharCountDisplay,
+} from '../utils/promptLimit';
 
 interface PromptInputProps {
   onGenerate: (prompt: string) => void;
@@ -57,7 +62,7 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
             }}
           />
           <span className="prompt-char-count">
-            {prompt.length} / {MAX_PROMPT_LENGTH}
+            {getCharCountDisplay(calculateCharCount(prompt), MAX_PROMPT_LENGTH)}
           </span>
         </div>
         <button
